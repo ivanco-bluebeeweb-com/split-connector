@@ -19,7 +19,7 @@ async def list_splits(params: ListSplitParams, ctx) -> ActionResult:
             rid = str(r.get("id") or r.get("key") or r.get("uuid") or "unknown")
             rname = r.get("name") or r.get("title") or r.get("label") or rid
             items.append({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r})
-        return ActionResult.ok({"splits": items, "total": len(items)}, summary=f"Found {len(items)} splits.")
+        return ActionResult.success({"splits": items, "total": len(items)}, summary=f"Found {len(items)} splits.")
     except Exception as e:
         return ActionResult.error(f"Error listing splits: {e}")
 
@@ -30,7 +30,7 @@ async def get_split(params: GetSplitParams, ctx) -> ActionResult:
         r = await client.get_split(params.split_id)
         rid = str(r.get("id") or params.split_id)
         rname = r.get("name") or r.get("title") or rid
-        return ActionResult.ok({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r}, summary=f"Retrieved Split {rid}.")
+        return ActionResult.success({"id": rid, "name": rname, "status": r.get("status"), "created_at": r.get("createdAt") or r.get("created_at"), "raw": r}, summary=f"Retrieved Split {rid}.")
     except Exception as e:
         return ActionResult.error(f"Error retrieving Split: {e}")
 
@@ -39,7 +39,7 @@ async def audit_split_health(params: ConnectionIdParams, ctx) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         items = await client.list_splits(limit=50)
-        return ActionResult.ok({
+        return ActionResult.success({
             "healthy": True,
             "total_splits": len(items),
             "details": {"sample_count": len(items)},
