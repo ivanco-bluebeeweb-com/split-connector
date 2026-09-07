@@ -10,7 +10,7 @@ from schemas import (
 from handlers_connection import resolve_client
 
 @chat.function("list_splits", "List splits in Split.", action_type="read", chain_callable=True, event="split-connector.list_splits", effects=["read:splits"], data_model=SplitList)
-async def list_splits(params: ListSplitParams, ctx) -> ActionResult:
+async def list_splits(ctx, params: ListSplitParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         raw_items = await client.list_splits(limit=params.limit)
@@ -24,7 +24,7 @@ async def list_splits(params: ListSplitParams, ctx) -> ActionResult:
         return ActionResult.error(f"Error listing splits: {e}")
 
 @chat.function("get_split", "Get details of one Split in Split.", action_type="read", chain_callable=True, event="split-connector.get_split", effects=["read:split"], data_model=SplitRecord)
-async def get_split(params: GetSplitParams, ctx) -> ActionResult:
+async def get_split(ctx, params: GetSplitParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         r = await client.get_split(params.split_id)
@@ -35,7 +35,7 @@ async def get_split(params: GetSplitParams, ctx) -> ActionResult:
         return ActionResult.error(f"Error retrieving Split: {e}")
 
 @chat.function("audit_split_health", "Audit health of Split splits and connectivity.", action_type="read", chain_callable=True, event="split-connector.audit_split_health", effects=["read:audit"], data_model=AuditHealthReport)
-async def audit_split_health(params: ConnectionIdParams, ctx) -> ActionResult:
+async def audit_split_health(ctx, params: ConnectionIdParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         items = await client.list_splits(limit=50)
